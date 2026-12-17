@@ -244,8 +244,8 @@ canvas.style.height = `${height}px`;
         const y = stream.y - trail * fontSize;
         if (y < -fontSize || y > height + fontSize) continue;
 
-        const opacity = 0.025 + (1 - trail / stream.length) * 0.12;
-        context.fillStyle = `rgba(48, 51, 50, ${opacity})`;
+        const opacity = 0.025 + (1 - trail / stream.length) * 0.45;
+        context.fillStyle = `rgba(216, 194, 154, ${opacity})`;
         context.fillText(Math.random() < 0.5 ? '0' : '1', stream.x, y);
       }
 
