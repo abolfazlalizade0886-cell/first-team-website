@@ -136,8 +136,11 @@
   function initMouseGlow() {
     document.querySelectorAll('.mouse-glow').forEach((section) => {
       section.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse') return;
-
+       if (event.pointerType !== 'mouse') return;
+       if (event.target.closest('#site-header, #site-footer')) {
+  section.classList.remove('is-glowing');
+  return;
+}
         const rect = section.getBoundingClientRect();
         section.style.setProperty('--glow-x', `${event.clientX - rect.left}px`);
         section.style.setProperty('--glow-y', `${event.clientY - rect.top}px`);
@@ -210,9 +213,14 @@ Promise.all([
   function resize() {
     pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.ceil(width * pixelRatio);
-    canvas.height = Math.ceil(height * pixelRatio);
+   height = Math.max(
+  document.documentElement.scrollHeight,
+  document.body.scrollHeight);
+   canvas.width = Math.ceil(width * pixelRatio);
+canvas.height = Math.ceil(height * pixelRatio);
+
+canvas.style.width = `${width}px`;
+canvas.style.height = `${height}px`;
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const streamCount = Math.ceil(width / streamGap);
