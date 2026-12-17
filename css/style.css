@@ -1044,5 +1044,48 @@ body {
   pointer-events: none;
   opacity: 1.2;
 }
+/* -------------border peoser in index ----------*/
+@property --process-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.process-steps > .step::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+
+  background: conic-gradient(
+    from var(--process-angle),
+    transparent 0deg 270deg,
+    #F7F5EF 305deg,
+    #F7DD9F 335deg,
+    transparent 360deg
+  );
+
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+
+  animation: process-border-spin 4s linear infinite;
+}
+
+.process-steps > .step:nth-child(2)::after { animation-delay: -0.8s; }
+.process-steps > .step:nth-child(3)::after { animation-delay: -1.6s; }
+.process-steps > .step:nth-child(4)::after { animation-delay: -2.4s; }
+.process-steps > .step:nth-child(5)::after { animation-delay: -3.2s; }
+
+@keyframes process-border-spin {
+  to { --process-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-steps > .step::after {
+    animation: none;
+  }
+}
 
 
