@@ -188,101 +188,101 @@ Promise.all([
 }).catch(console.error);
 
 // Matrix animated
-// (() => {
-//   const canvas = document.createElement('canvas');
-//   const context = canvas.getContext('2d');
-//   if (!context) return;
+(() => {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return;
 
-//   canvas.id = 'matrix-background';
-//   canvas.setAttribute('aria-hidden', 'true');
-//   document.body.prepend(canvas);
+  canvas.id = 'matrix-background';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
 
-//   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-//   const fontSize = 17;
-//   const streamGap = 31;
-//   let streams = [];
-//   let width = 0;
-//   let height = 0;
-//   let pixelRatio = 1;
-//   let animationFrame = 0;
-//   let lastFrame = 0;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fontSize = 17;
+  const streamGap = 31;
+  let streams = [];
+  let width = 0;
+  let height = 0;
+  let pixelRatio = 1;
+  let animationFrame = 0;
+  let lastFrame = 0;
 
-//   function resize() {
-//     pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-//     width = window.innerWidth;
-//     height = window.innerHeight;
-//     canvas.width = Math.ceil(width * pixelRatio);
-//     canvas.height = Math.ceil(height * pixelRatio);
-//     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  function resize() {
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.ceil(width * pixelRatio);
+    canvas.height = Math.ceil(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-//     const streamCount = Math.ceil(width / streamGap);
-//     streams = Array.from({ length: streamCount }, (_, index) => ({
-//       x: index * streamGap + fontSize / 2,
-//       y: Math.random() * height,
-//       speed: 0.28 + Math.random() * 0.5,
-//       length: 5 + Math.floor(Math.random() * 11)
-//     }));
+    const streamCount = Math.ceil(width / streamGap);
+    streams = Array.from({ length: streamCount }, (_, index) => ({
+      x: index * streamGap + fontSize / 2,
+      y: Math.random() * height,
+      speed: 0.28 + Math.random() * 0.5,
+      length: 5 + Math.floor(Math.random() * 11)
+    }));
 
-//     if (motionPreference.matches) draw(0, false);
-//   }
+    if (motionPreference.matches) draw(0, false);
+  }
 
-//   function draw(timestamp, animate) {
-//     context.clearRect(0, 0, width, height);
-//     context.font = `${fontSize}px ui-monospace, SFMono-Regular, Consolas, monospace`;
-//     context.textAlign = 'center';
+  function draw(timestamp, animate) {
+    context.clearRect(0, 0, width, height);
+    context.font = `${fontSize}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+    context.textAlign = 'center';
 
-//     streams.forEach((stream) => {
-//       for (let trail = 0; trail < stream.length; trail += 1) {
-//         const y = stream.y - trail * fontSize;
-//         if (y < -fontSize || y > height + fontSize) continue;
+    streams.forEach((stream) => {
+      for (let trail = 0; trail < stream.length; trail += 1) {
+        const y = stream.y - trail * fontSize;
+        if (y < -fontSize || y > height + fontSize) continue;
 
-//         const opacity = 0.025 + (1 - trail / stream.length) * 0.12;
-//         context.fillStyle = `rgba(48, 51, 50, ${opacity})`;
-//         context.fillText(Math.random() < 0.5 ? '0' : '1', stream.x, y);
-//       }
+        const opacity = 0.025 + (1 - trail / stream.length) * 0.12;
+        context.fillStyle = `rgba(48, 51, 50, ${opacity})`;
+        context.fillText(Math.random() < 0.5 ? '0' : '1', stream.x, y);
+      }
 
-//       if (animate) {
-//         stream.y += stream.speed;
-//         if (stream.y - stream.length * fontSize > height && Math.random() > 0.975) {
-//           stream.y = -Math.random() * height * 0.25;
-//           stream.speed = 0.28 + Math.random() * 0.5;
-//           stream.length = 5 + Math.floor(Math.random() * 11);
-//         }
-//       }
-//     });
+      if (animate) {
+        stream.y += stream.speed;
+        if (stream.y - stream.length * fontSize > height && Math.random() > 0.975) {
+          stream.y = -Math.random() * height * 0.25;
+          stream.speed = 0.28 + Math.random() * 0.5;
+          stream.length = 5 + Math.floor(Math.random() * 11);
+        }
+      }
+    });
 
-//     if (animate) {
-//       lastFrame = timestamp;
-//       animationFrame = window.requestAnimationFrame(tick);
-//     }
-//   }
+    if (animate) {
+      lastFrame = timestamp;
+      animationFrame = window.requestAnimationFrame(tick);
+    }
+  }
 
-//   function tick(timestamp) {
-//     if (timestamp - lastFrame < 40) {
-//       animationFrame = window.requestAnimationFrame(tick);
-//       return;
-//     }
-//     draw(timestamp, true);
-//   }
+  function tick(timestamp) {
+    if (timestamp - lastFrame < 40) {
+      animationFrame = window.requestAnimationFrame(tick);
+      return;
+    }
+    draw(timestamp, true);
+  }
 
-//   function stop() {
-//     window.cancelAnimationFrame(animationFrame);
-//     animationFrame = 0;
-//   }
+  function stop() {
+    window.cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  }
 
-//   function start() {
-//     stop();
-//     if (motionPreference.matches || document.hidden) {
-//       draw(0, false);
-//       return;
-//     }
-//     lastFrame = 0;
-//     animationFrame = window.requestAnimationFrame(tick);
-//   }
+  function start() {
+    stop();
+    if (motionPreference.matches || document.hidden) {
+      draw(0, false);
+      return;
+    }
+    lastFrame = 0;
+    animationFrame = window.requestAnimationFrame(tick);
+  }
 
-//   window.addEventListener('resize', resize, { passive: true });
-//   document.addEventListener('visibilitychange', start);
-//   motionPreference.addEventListener?.('change', start);
-//   resize();
-//   start();
-// })();
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', start);
+  motionPreference.addEventListener?.('change', start);
+  resize();
+  start();
+})();
