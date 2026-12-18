@@ -6,29 +6,7 @@
   /* ---------- footer year ---------- */
   $$('.year').forEach(el => (el.textContent = new Date().getFullYear()));
 
-  /* ---------- nav ---------- */
-  const nav = $('#nav');
-  const onScroll = () => nav && nav.classList.toggle('scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  const burger = $('#burger');
-  const links = $('#navLinks');
-  if (burger && links) {
-    burger.addEventListener('click', () => {
-      const open = links.classList.toggle('open');
-      burger.classList.toggle('open', open);
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
-    $$('a', links).forEach(a =>
-      a.addEventListener('click', () => {
-        links.classList.remove('open');
-        burger.classList.remove('open');
-        document.body.style.overflow = '';
-      })
-    );
-  }
-
+  
   /* ---------- reveal on scroll ---------- */
   const io = new IntersectionObserver(
     es => es.forEach(e => {
@@ -174,7 +152,47 @@ async function loadPart(id, filename) {
 
 
 Promise.all([
-  loadPart('site-header', 'header.html'),
+  loadPart('site-header', 'header.html'),loadPart('site-header', 'header.html').then(() => {
+  const nav = document.getElementById('nav');
+  const burger = document.getElementById('burger');
+  const links = document.getElementById('navLinks');
+  if (!nav || !burger || !links) return;
+
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  burger.setAttribute('aria-controls', 'navLinks');
+
+  function setMenuOpen(open) {
+    links.classList.toggle('open', open);
+    burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+  }
+
+  setMenuOpen(false);
+
+  burger.addEventListener('click', () => {
+    setMenuOpen(!links.classList.contains('open'));
+  });
+
+  links.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && links.classList.contains('open')) {
+      setMenuOpen(false);
+      burger.focus();
+    }
+  });
+
+  window.matchMedia('(max-width: 860px)').addEventListener('change', () => {
+    setMenuOpen(false);
+  });
+}),
   loadPart('site-footer', 'footer.html')
 ]).then(() => {
 
